@@ -27,7 +27,6 @@ def buscar_livros(query, max_results=10):
     params = {
         'q': query,
         'maxResults': min(max_results, 40),
-        'langRestrict': 'pt',
     }
 
     api_key = settings.GOOGLE_BOOKS_API_KEY
