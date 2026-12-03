@@ -16,10 +16,6 @@
     </div>
 </form>
 
-{% if erro_debug %}
-<div class="alert alert-warning">DEBUG: {{ erro_debug }}</div>
-{% endif %}
-
 {% if query %}
 <p class="text-muted">{{ resultados|length }} resultado(s) para "<strong>{{ query }}</strong>"</p>
 

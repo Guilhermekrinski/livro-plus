@@ -95,29 +95,13 @@ def busca_google_books(request):
     """Busca livros na Google Books API."""
     query = request.GET.get('q', '').strip()
     resultados = []
-    erro_debug = ''
 
     if query:
-        import requests as req
-        try:
-            resp = req.get(
-                'https://www.googleapis.com/books/v1/volumes',
-                params={'q': query, 'maxResults': 10},
-                timeout=10,
-            )
-            resp.raise_for_status()
-            data = resp.json()
-            if 'items' in data:
-                resultados = buscar_livros(query)
-            else:
-                erro_debug = f'API retornou sem items. Keys: {list(data.keys())}. Total: {data.get("totalItems", "N/A")}'
-        except Exception as e:
-            erro_debug = f'Erro na requisição: {type(e).__name__}: {str(e)}'
+        resultados = buscar_livros(query)
 
     context = {
         'query': query,
         'resultados': resultados,
-        'erro_debug': erro_debug,
     }
     return render(request, 'core/google_books.html', context)
 
