@@ -454,6 +454,8 @@ Os principais documentos e artefatos do projeto estão organizados na pasta `doc
 
 **Guilherme Eduardo Rodrigues Krinski**  
 **Matrícula:** 22504358  
+**Pedro Saldanha Santana**  
+**Matrícula:** 22509813 
 **Curso:** Análise e Desenvolvimento de Sistemas  
 **Instituição:** CEUB  
 **Disciplina:** Desenvolvimento Web  
