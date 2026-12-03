@@ -1,0 +1,141 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{{ livro.titulo }} — Livro+{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'catalogo' %}">Catálogo</a></li>
+        <li class="breadcrumb-item active">{{ livro.titulo|truncatechars:40 }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <!-- Capa -->
+    <div class="col-md-4 mb-4">
+        {% if livro.capa_url %}
+            <img src="{{ livro.capa_url }}" class="img-fluid rounded shadow" alt="{{ livro.titulo }}">
+        {% else %}
+            <div class="d-flex align-items-center justify-content-center bg-light rounded shadow" style="height: 400px;">
+                <i class="bi bi-book display-1 text-muted"></i>
+            </div>
+        {% endif %}
+
+        <!-- Ações -->
+        <div class="d-grid gap-2 mt-3">
+            {% if user.is_authenticated %}
+                {% if livro.esta_disponivel %}
+                    <a href="{% url 'solicitar_emprestimo' livro.pk %}" class="btn btn-primary">
+                        <i class="bi bi-journal-arrow-down"></i> Solicitar Empréstimo
+                    </a>
+                {% else %}
+                    <button class="btn btn-secondary" disabled>
+                        <i class="bi bi-x-circle"></i> Indisponível
+                    </button>
+                {% endif %}
+                <a href="{% url 'registrar_leitura' livro.pk %}" class="btn btn-outline-primary">
+                    <i class="bi bi-bookmark-star"></i>
+                    {% if leitura_usuario %}Atualizar Leitura{% else %}Registrar Leitura{% endif %}
+                </a>
+                {% if not usuario_avaliou %}
+                    <a href="{% url 'avaliar_livro' livro.pk %}" class="btn btn-outline-primary">
+                        <i class="bi bi-star"></i> Avaliar
+                    </a>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-primary">
+                    <i class="bi bi-box-arrow-in-right"></i> Faça login para interagir
+                </a>
+            {% endif %}
+
+            {% if user.is_staff %}
+                <hr>
+                <a href="{% url 'livro_editar' livro.pk %}" class="btn btn-warning btn-sm">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+                <a href="{% url 'livro_excluir' livro.pk %}" class="btn btn-danger btn-sm">
+                    <i class="bi bi-trash"></i> Excluir
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Informações -->
+    <div class="col-md-8">
+        <h2>{{ livro.titulo }}</h2>
+        <p class="text-muted fs-5"><i class="bi bi-person"></i> {{ livro.autor }}</p>
+
+        <div class="d-flex gap-3 mb-3 flex-wrap">
+            {% if livro.isbn %}
+                <span class="badge bg-secondary fs-6"><i class="bi bi-upc"></i> {{ livro.isbn }}</span>
+            {% endif %}
+            {% if livro.ano_publicacao %}
+                <span class="badge bg-secondary fs-6"><i class="bi bi-calendar"></i> {{ livro.ano_publicacao }}</span>
+            {% endif %}
+            {% if livro.esta_disponivel %}
+                <span class="badge bg-success fs-6">{{ livro.disponivel }} disponível(eis)</span>
+            {% else %}
+                <span class="badge bg-danger fs-6">Indisponível</span>
+            {% endif %}
+        </div>
+
+        {% if livro.media_avaliacoes %}
+        <div class="mb-3">
+            <span class="star-rating fs-5">
+                {% for i in "12345" %}
+                    {% if forloop.counter <= livro.media_avaliacoes %}
+                        <i class="bi bi-star-fill"></i>
+                    {% else %}
+                        <i class="bi bi-star"></i>
+                    {% endif %}
+                {% endfor %}
+            </span>
+            <span class="text-muted">({{ livro.media_avaliacoes|floatformat:1 }})</span>
+        </div>
+        {% endif %}
+
+        {% if leitura_usuario %}
+        <div class="alert alert-info">
+            <i class="bi bi-bookmark-star"></i> Seu status de leitura:
+            <strong>{{ leitura_usuario.get_status_display }}</strong>
+        </div>
+        {% endif %}
+
+        {% if livro.descricao %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5><i class="bi bi-text-paragraph"></i> Descrição</h5>
+                <p>{{ livro.descricao }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Avaliações -->
+        <h4 class="mt-4"><i class="bi bi-chat-dots"></i> Avaliações</h4>
+        {% for avaliacao in avaliacoes %}
+        <div class="card mb-2">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <strong>{{ avaliacao.usuario.get_full_name|default:avaliacao.usuario.username }}</strong>
+                    <span class="star-rating">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= avaliacao.nota %}
+                                <i class="bi bi-star-fill"></i>
+                            {% else %}
+                                <i class="bi bi-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </span>
+                </div>
+                {% if avaliacao.comentario %}
+                    <p class="mt-2 mb-0">{{ avaliacao.comentario }}</p>
+                {% endif %}
+                <small class="text-muted">{{ avaliacao.data_avaliacao|date:"d/m/Y" }}</small>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">Nenhuma avaliação ainda.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

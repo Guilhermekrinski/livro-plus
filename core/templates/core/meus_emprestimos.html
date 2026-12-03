@@ -1,0 +1,48 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Meus Empréstimos — Livro+{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-journal-arrow-down"></i> Meus Empréstimos</h2>
+
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Livro</th>
+                <th>Data Empréstimo</th>
+                <th>Devolução Prevista</th>
+                <th>Data Devolução</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in emprestimos %}
+            <tr>
+                <td>
+                    <a href="{% url 'livro_detalhe' emp.livro.pk %}">{{ emp.livro.titulo }}</a>
+                </td>
+                <td>{{ emp.data_emprestimo|date:"d/m/Y" }}</td>
+                <td>{{ emp.data_devolucao_prevista|date:"d/m/Y" }}</td>
+                <td>{{ emp.data_devolucao|date:"d/m/Y"|default:"—" }}</td>
+                <td>
+                    {% if emp.status == 'ativo' %}
+                        <span class="badge bg-primary">Ativo</span>
+                    {% elif emp.status == 'devolvido' %}
+                        <span class="badge bg-success">Devolvido</span>
+                    {% else %}
+                        <span class="badge bg-danger">Atrasado</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center text-muted py-4">
+                    Você ainda não tem empréstimos. <a href="{% url 'catalogo' %}">Explore o catálogo</a>!
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

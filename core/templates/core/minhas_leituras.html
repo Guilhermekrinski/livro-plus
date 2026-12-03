@@ -1,0 +1,43 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Minhas Leituras — Livro+{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-bookmark-star"></i> Minhas Leituras</h2>
+
+<div class="row">
+    {% for leitura in leituras %}
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5>
+                    <a href="{% url 'livro_detalhe' leitura.livro.pk %}" class="text-decoration-none">
+                        {{ leitura.livro.titulo }}
+                    </a>
+                </h5>
+                <p class="text-muted mb-2">{{ leitura.livro.autor }}</p>
+                <span class="badge {% if leitura.status == 'lendo' %}bg-primary{% elif leitura.status == 'lido' %}bg-success{% else %}bg-secondary{% endif %} fs-6">
+                    {{ leitura.get_status_display }}
+                </span>
+                <div class="mt-2">
+                    <small class="text-muted">
+                        Início: {{ leitura.data_inicio|date:"d/m/Y" }}
+                        {% if leitura.data_fim %} &bull; Fim: {{ leitura.data_fim|date:"d/m/Y" }}{% endif %}
+                    </small>
+                </div>
+            </div>
+            <div class="card-footer bg-white">
+                <a href="{% url 'registrar_leitura' leitura.livro.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-pencil"></i> Atualizar
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <i class="bi bi-bookmark display-3 text-muted"></i>
+        <p class="mt-3 text-muted">Nenhuma leitura registrada. <a href="{% url 'catalogo' %}">Explore o catálogo</a>!</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

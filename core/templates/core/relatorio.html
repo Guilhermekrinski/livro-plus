@@ -1,0 +1,111 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Relatório — Livro+{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-bar-chart"></i> Relatório de Empréstimos</h2>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            {% for field in form %}
+            <div class="col-md-3">
+                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                {{ field }}
+            </div>
+            {% endfor %}
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-funnel"></i> Filtrar
+                </button>
+                <a href="?{{ request.GET.urlencode }}&exportar=csv" class="btn btn-outline-success">
+                    <i class="bi bi-filetype-csv"></i> Exportar CSV
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Indicadores -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center p-3">
+            <h4 class="text-accent mb-0">{{ total }}</h4>
+            <small class="text-muted">Total de Empréstimos</small>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-3">
+            <h4 class="text-primary mb-0">{{ ativos }}</h4>
+            <small class="text-muted">Ativos</small>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-3">
+            <h4 class="text-success mb-0">{{ devolvidos }}</h4>
+            <small class="text-muted">Devolvidos</small>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Tabela -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0">Empréstimos</h5></div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Livro</th>
+                                <th>Usuário</th>
+                                <th>Data</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for emp in emprestimos %}
+                            <tr>
+                                <td>{{ emp.livro.titulo|truncatechars:25 }}</td>
+                                <td>{{ emp.usuario.get_full_name|default:emp.usuario.username }}</td>
+                                <td>{{ emp.data_emprestimo|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if emp.status == 'ativo' %}
+                                        <span class="badge bg-primary">Ativo</span>
+                                    {% elif emp.status == 'devolvido' %}
+                                        <span class="badge bg-success">Devolvido</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Atrasado</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">Nenhum resultado.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mais emprestados -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-trophy"></i> Mais Emprestados</h5></div>
+            <ul class="list-group list-group-flush">
+                {% for livro in livros_populares %}
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>{{ livro.titulo|truncatechars:25 }}</span>
+                    <span class="badge bg-primary rounded-pill">{{ livro.total_emprestimos }}</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">Sem dados</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

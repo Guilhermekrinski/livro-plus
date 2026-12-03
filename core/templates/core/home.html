@@ -1,0 +1,82 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Livro+ — Página Inicial{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<div class="p-5 mb-4 rounded-3 bg-primary-custom text-white">
+    <div class="container-fluid py-3">
+        <h1 class="display-5 fw-bold"><i class="bi bi-book"></i> Bem-vindo ao Livro+</h1>
+        <p class="col-md-8 fs-5">Sistema inteligente de gerenciamento de biblioteca. Explore nosso acervo, faça empréstimos e descubra novos livros!</p>
+        <div class="d-flex gap-2">
+            <a href="{% url 'catalogo' %}" class="btn btn-light btn-lg">
+                <i class="bi bi-search"></i> Explorar Catálogo
+            </a>
+            <a href="{% url 'busca_google_books' %}" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-google"></i> Buscar no Google Books
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Indicadores -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center p-3">
+            <h3 class="text-accent"><i class="bi bi-book"></i></h3>
+            <h2 class="fw-bold">{{ total_livros }}</h2>
+            <p class="text-muted mb-0">Livros no Acervo</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-3">
+            <h3 class="text-accent"><i class="bi bi-arrow-left-right"></i></h3>
+            <h2 class="fw-bold">{{ total_emprestimos_ativos }}</h2>
+            <p class="text-muted mb-0">Empréstimos Ativos</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center p-3">
+            <h3 class="text-accent"><i class="bi bi-people"></i></h3>
+            <h2 class="fw-bold">
+                {% if user.is_authenticated %}
+                    <i class="bi bi-check-circle text-success"></i>
+                {% else %}
+                    <a href="{% url 'cadastro' %}" class="text-decoration-none">Cadastre-se</a>
+                {% endif %}
+            </h2>
+            <p class="text-muted mb-0">
+                {% if user.is_authenticated %}Conectado{% else %}Junte-se a nós{% endif %}
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Livros Recentes -->
+{% if livros_recentes %}
+<h3 class="mb-3"><i class="bi bi-clock-history"></i> Adicionados Recentemente</h3>
+<div class="row">
+    {% for livro in livros_recentes %}
+    <div class="col-md-4 col-lg-2 mb-3">
+        <div class="card h-100">
+            {% if livro.capa_url %}
+                <img src="{{ livro.capa_url }}" class="card-img-top" alt="{{ livro.titulo }}" style="height: 200px; object-fit: cover;">
+            {% else %}
+                <div class="card-img-top d-flex align-items-center justify-content-center bg-light" style="height: 200px;">
+                    <i class="bi bi-book display-4 text-muted"></i>
+                </div>
+            {% endif %}
+            <div class="card-body p-2">
+                <h6 class="card-title mb-1">
+                    <a href="{% url 'livro_detalhe' livro.pk %}" class="text-decoration-none text-dark">
+                        {{ livro.titulo|truncatechars:40 }}
+                    </a>
+                </h6>
+                <small class="text-muted">{{ livro.autor|truncatechars:30 }}</small>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Empréstimos — Livro+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-list-check"></i> Empréstimos</h2>
+    <a href="{% url 'registrar_emprestimo' %}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Registrar Empréstimo
+    </a>
+</div>
+
+<!-- Filtro -->
+<div class="mb-3">
+    <div class="btn-group">
+        <a href="{% url 'lista_emprestimos' %}" class="btn btn-sm {% if not status_filtro %}btn-primary{% else %}btn-outline-primary{% endif %}">Todos</a>
+        <a href="?status=ativo" class="btn btn-sm {% if status_filtro == 'ativo' %}btn-primary{% else %}btn-outline-primary{% endif %}">Ativos</a>
+        <a href="?status=devolvido" class="btn btn-sm {% if status_filtro == 'devolvido' %}btn-primary{% else %}btn-outline-primary{% endif %}">Devolvidos</a>
+        <a href="?status=atrasado" class="btn btn-sm {% if status_filtro == 'atrasado' %}btn-primary{% else %}btn-outline-primary{% endif %}">Atrasados</a>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-light">
+            <tr>
+                <th>Livro</th>
+                <th>Usuário</th>
+                <th>Data Empréstimo</th>
+                <th>Devolução Prevista</th>
+                <th>Status</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in emprestimos %}
+            <tr>
+                <td><a href="{% url 'livro_detalhe' emp.livro.pk %}">{{ emp.livro.titulo|truncatechars:30 }}</a></td>
+                <td>{{ emp.usuario.get_full_name|default:emp.usuario.username }}</td>
+                <td>{{ emp.data_emprestimo|date:"d/m/Y" }}</td>
+                <td>{{ emp.data_devolucao_prevista|date:"d/m/Y" }}</td>
+                <td>
+                    {% if emp.status == 'ativo' %}
+                        <span class="badge bg-primary">Ativo</span>
+                    {% elif emp.status == 'devolvido' %}
+                        <span class="badge bg-success">Devolvido</span>
+                    {% else %}
+                        <span class="badge bg-danger">Atrasado</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if emp.status == 'ativo' %}
+                        <a href="{% url 'registrar_devolucao' emp.pk %}" class="btn btn-sm btn-success">
+                            <i class="bi bi-check-circle"></i> Devolver
+                        </a>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center text-muted py-4">Nenhum empréstimo encontrado.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

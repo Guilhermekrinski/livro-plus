@@ -1,0 +1,126 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard — Livro+{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-speedometer2"></i> Dashboard Administrativo</h2>
+
+<!-- KPIs -->
+<div class="row mb-4">
+    <div class="col-md">
+        <div class="card text-center p-3">
+            <i class="bi bi-book display-6 text-accent"></i>
+            <h3 class="mt-2 mb-0">{{ total_livros }}</h3>
+            <small class="text-muted">Total de Livros</small>
+        </div>
+    </div>
+    <div class="col-md">
+        <div class="card text-center p-3">
+            <i class="bi bi-check-circle display-6 text-success"></i>
+            <h3 class="mt-2 mb-0">{{ total_disponiveis }}</h3>
+            <small class="text-muted">Disponíveis</small>
+        </div>
+    </div>
+    <div class="col-md">
+        <div class="card text-center p-3">
+            <i class="bi bi-arrow-left-right display-6 text-primary"></i>
+            <h3 class="mt-2 mb-0">{{ emprestimos_ativos }}</h3>
+            <small class="text-muted">Empréstimos Ativos</small>
+        </div>
+    </div>
+    <div class="col-md">
+        <div class="card text-center p-3">
+            <i class="bi bi-people display-6 text-info"></i>
+            <h3 class="mt-2 mb-0">{{ total_usuarios }}</h3>
+            <small class="text-muted">Leitores Ativos</small>
+        </div>
+    </div>
+    <div class="col-md">
+        <div class="card text-center p-3">
+            <i class="bi bi-star display-6 star-rating"></i>
+            <h3 class="mt-2 mb-0">{{ media_avaliacoes }}</h3>
+            <small class="text-muted">Média Avaliações</small>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Livros mais emprestados -->
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header"><h5 class="mb-0"><i class="bi bi-trophy"></i> Livros Mais Emprestados</h5></div>
+            <ul class="list-group list-group-flush">
+                {% for livro in livros_populares %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                        <a href="{% url 'livro_detalhe' livro.pk %}" class="text-decoration-none">
+                            {{ livro.titulo|truncatechars:30 }}
+                        </a>
+                        <br><small class="text-muted">{{ livro.autor|truncatechars:25 }}</small>
+                    </div>
+                    <span class="badge bg-primary rounded-pill">{{ livro.total_emprestimos }}</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted">Sem dados ainda</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Empréstimos recentes -->
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Empréstimos Recentes</h5>
+                    <a href="{% url 'lista_emprestimos' %}" class="btn btn-sm btn-outline-primary">Ver todos</a>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Livro</th>
+                            <th>Usuário</th>
+                            <th>Data</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for emp in emprestimos_recentes %}
+                        <tr>
+                            <td>{{ emp.livro.titulo|truncatechars:20 }}</td>
+                            <td>{{ emp.usuario.username }}</td>
+                            <td>{{ emp.data_emprestimo|date:"d/m/Y" }}</td>
+                            <td>
+                                {% if emp.status == 'ativo' %}
+                                    <span class="badge bg-primary">Ativo</span>
+                                {% elif emp.status == 'devolvido' %}
+                                    <span class="badge bg-success">Devolvido</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Atrasado</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted py-3">Nenhum empréstimo registrado.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ações rápidas -->
+<div class="card mt-4">
+    <div class="card-header"><h5 class="mb-0"><i class="bi bi-lightning"></i> Ações Rápidas</h5></div>
+    <div class="card-body d-flex gap-3 flex-wrap">
+        <a href="{% url 'livro_criar' %}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Novo Livro</a>
+        <a href="{% url 'registrar_emprestimo' %}" class="btn btn-outline-primary"><i class="bi bi-journal-plus"></i> Registrar Empréstimo</a>
+        <a href="{% url 'busca_google_books' %}" class="btn btn-outline-primary"><i class="bi bi-google"></i> Importar do Google Books</a>
+        <a href="{% url 'relatorio_emprestimos' %}" class="btn btn-outline-primary"><i class="bi bi-bar-chart"></i> Relatório</a>
+        <a href="/admin/" class="btn btn-outline-secondary"><i class="bi bi-shield-lock"></i> Django Admin</a>
+    </div>
+</div>
+{% endblock %}

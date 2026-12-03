@@ -1,0 +1,32 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Confirmar Devolução — Livro+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="bi bi-check-circle"></i> Confirmar Devolução</h4>
+            </div>
+            <div class="card-body text-center">
+                <p class="fs-5">Confirmar devolução do livro:</p>
+                <h4>"{{ emprestimo.livro.titulo }}"</h4>
+                <p class="text-muted">
+                    Usuário: {{ emprestimo.usuario.get_full_name|default:emprestimo.usuario.username }}<br>
+                    Empréstimo: {{ emprestimo.data_emprestimo|date:"d/m/Y" }}
+                </p>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-lg"></i> Confirmar Devolução
+                        </button>
+                        <a href="{% url 'lista_emprestimos' %}" class="btn btn-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
