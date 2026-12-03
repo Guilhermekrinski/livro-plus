@@ -8,8 +8,8 @@
 
 | Nome | Função |
 |------|--------|
-| Guilherme Krinski | Desenvolvedor Principal |
-| Pedro Saldanha | Apoio e Suporte |
+| Guilherme Krinski | Apoio e Suporte |
+| Pedro Saldanha | Desenvolvedor Principal |
 
 ## 🛠️ Tecnologias
 
