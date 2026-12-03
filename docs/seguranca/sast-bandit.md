@@ -46,7 +46,7 @@ bandit -r . -ll  # somente HIGH severity
 
 ## Relatório da Análise
 
-### Data da análise: Dezembro/2024
+### Data da análise: 03/12/2026
 
 ### Comando executado:
 
@@ -123,14 +123,15 @@ A análise SAST com Bandit **não identificou vulnerabilidades de alta ou média
 | CSRF Protection | Middleware Django habilitado, `{% csrf_token %}` em todos os forms |
 | SQL Injection | ORM Django — sem queries raw |
 | XSS | Auto-escaping do template engine Django |
-| HTTPS em produção | `SECURE_SSL_REDIRECT = True` quando `DEBUG=False` |
-| HSTS | `SECURE_HSTS_SECONDS = 31536000` (1 ano) |
-| Cookies seguros | `SESSION_COOKIE_SECURE` e `CSRF_COOKIE_SECURE` em produção |
-| Senhas | Validadores Django padrão (similaridade, comprimento, senha comum, numérica) |
-| Permissões API | `IsAuthenticatedOrReadOnly` como padrão, `IsAdminUser` para operações administrativas |
+| HTTPS em produção | Proxy SSL Header configurado para Railway |
+| HSTS | `SECURE_HSTS_SECONDS = 31536000` (1 ano) em produção |
+| Cookies seguros | `SESSION_COOKIE_SECURE` e `CSRF_COOKIE_SECURE` ativados quando `DEBUG=False` |
+| Senhas | 4 validadores Django padrão (similaridade, comprimento, senha comum, numérica) |
+| Permissões API | `IsAuthenticatedOrReadOnly` como padrão DRF |
 | Input Validation | Serializers DRF + ModelForms Django com validação |
-| Rate limiting de API | Google Books com timeout de 10s |
-| Referrer Policy | `SECURE_REFERRER_POLICY = 'same-origin'` |
+| Timeout de API | Google Books com timeout de 10s e tratamento de exceções |
+| Clickjacking | `X_FRAME_OPTIONS = 'DENY'` em produção |
+| Content-Type Sniffing | `SECURE_CONTENT_TYPE_NOSNIFF = True` em produção |
 
 ## Referências
 
