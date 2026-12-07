@@ -4,6 +4,12 @@
 
 **Professor:** Felippe Pires Ferreira
 
+
+URL da aplicação: https://livro-plus-production.up.railway.app
+
+URL da documentação da API: https://livro-plus-production.up.railway.app/api/docs/
+
+
 ## 👥 Equipe
 
 | Nome | Função |
