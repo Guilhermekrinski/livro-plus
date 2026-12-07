@@ -229,4 +229,4 @@ livro-plus/
 
 ## 📝 Licença
 
-Projeto acadêmico — CEUB 2024.
+Projeto acadêmico — CEUB 2026
